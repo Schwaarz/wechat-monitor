@@ -1,0 +1,89 @@
+# WeChat Link Monitor 配置文件
+# 请根据实际情况修改以下配置
+
+# 需要监控的链接列表
+urls:
+  - id: "site_a"
+    url: "https://example.com"
+    label: "示例站点A"
+  - id: "site_b"
+    url: "https://another-example.com"
+    label: "示例站点B"
+
+# ADB 设备列表（可同时配置多台手机）
+# 通过 USB: serial 为 adb devices 显示的设备序列号，如 R3CN70BXXXXX
+# 通过 WiFi: serial 为 IP:端口，如 192.168.1.100:5555
+devices:
+  - serial: "192.168.1.100:5555"
+    name: "Phone1"
+  # - serial: "R3CN70BXXXXX"
+  #   name: "Phone2"
+
+# 检测间隔（秒），默认 300 秒 = 5 分钟
+check_interval_seconds: 300
+
+# 微信相关配置
+wechat:
+  package: "com.tencent.mm"
+  # 文件传输助手在微信搜索中的关键词
+  file_transfer_helper_keyword: "文件传输助手"
+  # 等待 WebView 加载完成的秒数
+  webview_load_wait_seconds: 3
+  # 页面加载超时秒数（超时视为异常）
+  page_load_timeout_seconds: 10
+  # 微信启动等待秒数
+  launch_wait_seconds: 3
+
+# 异常检测配置
+detection:
+  # 被微信拦截时页面上会出现的关键词
+  keywords:
+    - "已停止访问该网页"
+    - "已被举报"
+    - "风险提示"
+    - "该内容已被投诉"
+    - "访问的页面有安全风险"
+    - "当前访问的网站有安全风险"
+    - "页面无法访问"
+    - "该链接已被停止访问"
+  # 是否启用 OCR 作为兜底检测（需安装 tesseract-ocr）
+  use_ocr: true
+  # 首次检测到异常后，需要连续几次才发告警（防误报）
+  consecutive_anomaly_threshold: 2
+  # 持续异常多少小时后重发告警邮件
+  resend_alert_interval_hours: 2
+
+# 邮件配置
+email:
+  smtp_host: "smtp.gmail.com"
+  smtp_port: 587
+  use_tls: true
+  # 发件人邮箱
+  sender: "your-monitor@gmail.com"
+  # 发件人密码（推荐通过环境变量 EMAIL_PASSWORD 设置，此处留空）
+  # 也可直接填写，但注意安全
+  password: ""
+  # 收件人列表
+  recipients:
+    - "admin@example.com"
+  # 发现异常时发邮件
+  alert_on_anomaly: true
+  # 恢复正常时发邮件
+  alert_on_recovery: true
+  # 设备离线告警（连续失败 N 次）
+  device_offline_threshold: 3
+
+# 截图配置
+screenshot:
+  save_dir: "screenshots"
+  # 普通截图保留天数
+  retention_days: 7
+  # 异常截图保存到单独目录永久保留
+  anomaly_dir: "screenshots/anomalies"
+
+# 日志配置
+logging:
+  level: "INFO"
+  file: "logs/monitor.log"
+  max_bytes: 10485760   # 10MB
+  backup_count: 5
